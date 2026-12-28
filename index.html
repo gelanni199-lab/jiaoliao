@@ -7,14 +7,15 @@
   <script src="./peerjs.min.js?v=2"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: #121212;
       color: #f0f0f0;
       display: flex;
       flex-direction: column;
-      height: 100vh;
-      height: 100dvh;
       overflow: hidden;
     }
 
@@ -29,6 +30,7 @@
       align-items: center;
       border-bottom: 1px solid #333;
       z-index: 20;
+      flex-shrink: 0;
     }
     input[type="text"] {
       padding: 8px 10px;
@@ -58,23 +60,28 @@
     button.secondary:hover { background: #4b5563; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* 主体区域 */
+    /* 主体区域：占满剩余全部窗口 */
     #main {
       flex: 1;
+      width: 100%;
       display: flex;
       overflow: hidden;
       position: relative;
     }
 
-    /* 视频网格 */
+    /* 视频网格：默认隐藏（无视频时不占空间），有视频时自动显现 */
     #video-grid {
+      display: none;
       flex: 2;
       padding: 12px;
-      display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 10px;
       overflow-y: auto;
       align-content: start;
+      background: #0d0d0d;
+    }
+    #video-grid.has-videos {
+      display: grid;
     }
     .video-card {
       position: relative;
@@ -99,18 +106,24 @@
       font-size: 11px;
     }
 
-    /* 右侧/底部聊天区 */
+    /* 聊天区：默认全窗口 100% 铺满 */
     #chat-panel {
       flex: 1;
-      min-width: 290px;
-      max-width: 400px;
+      width: 100%;
+      height: 100%;
       background: #1a1a1a;
-      border-left: 1px solid #333;
       display: flex;
       flex-direction: column;
       transition: height 0.25s ease;
     }
-    /* 手机端专属折叠条 */
+    /* 当左侧有视频画面时，电脑端聊天区自动变成右侧栏 */
+    #video-grid.has-videos + #chat-panel {
+      min-width: 290px;
+      max-width: 400px;
+      border-left: 1px solid #333;
+    }
+
+    /* 手机端有视频时才显示折叠条 */
     #mobile-chat-header {
       display: none;
       padding: 7px 14px;
@@ -123,29 +136,49 @@
       cursor: pointer;
       user-select: none;
     }
+
     #messages {
       flex: 1;
-      padding: 10px 12px;
+      padding: 12px 16px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
       font-size: 14px;
     }
     .msg {
       background: #262626;
-      padding: 8px 10px;
-      border-radius: 6px;
+      padding: 9px 12px;
+      border-radius: 8px;
       word-break: break-all;
+      max-width: 85%;
+      align-self: flex-start;
     }
-    .msg .sender { font-size: 12px; color: #60a5fa; margin-bottom: 4px; }
-    .msg.sys { background: transparent; color: #888; font-size: 12px; text-align: center; }
-    .msg.err { background: #450a0a; color: #fca5a5; font-size: 12px; text-align: center; }
+    .msg.mine {
+      background: #1e3a8a;
+      align-self: flex-end;
+    }
+    .msg .sender { font-size: 12px; color: #93c5fd; margin-bottom: 4px; }
+    .msg.sys {
+      background: transparent;
+      color: #888;
+      font-size: 12px;
+      text-align: center;
+      align-self: center;
+      max-width: 100%;
+    }
+    .msg.err {
+      background: #450a0a;
+      color: #fca5a5;
+      font-size: 12px;
+      text-align: center;
+      align-self: center;
+    }
 
     /* 图片预览样式 */
     .img-preview {
       max-width: 100%;
-      max-height: 200px;
+      max-height: 220px;
       border-radius: 6px;
       display: block;
       cursor: zoom-in;
@@ -155,9 +188,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
       margin-top: 4px;
       font-size: 11px;
-      color: #9ca3af;
+      color: #cbd5e1;
     }
     .img-meta a {
       color: #60a5fa;
@@ -206,13 +240,14 @@
     /* 底部输入栏与左侧 + 号收纳菜单 */
     #chat-input-box {
       position: relative;
-      padding: 8px 10px;
-      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      padding: 10px 12px;
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
       border-top: 1px solid #333;
       display: flex;
-      gap: 6px;
+      gap: 8px;
       align-items: center;
       background: #1a1a1a;
+      flex-shrink: 0;
     }
     #chat-input-box input[type="text"] { flex: 1; min-width: 0; }
 
@@ -238,7 +273,7 @@
       display: none;
       position: absolute;
       bottom: calc(100% + 8px);
-      left: 10px;
+      left: 12px;
       background: rgba(28, 28, 30, 0.97);
       backdrop-filter: blur(12px);
       border: 1px solid #3f3f46;
@@ -286,7 +321,9 @@
       #main {
         flex-direction: column;
       }
-      #video-grid {
+      #video-grid.has-videos {
+        flex: none;
+        height: 52%;
         grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
         padding: 10px;
         gap: 8px;
@@ -294,22 +331,23 @@
       .video-card {
         aspect-ratio: 4 / 3;
       }
-      #mobile-chat-header {
+      /* 只有在有视频分屏时才显示折叠条 */
+      #video-grid.has-videos + #chat-panel #mobile-chat-header {
         display: flex;
       }
-      #chat-panel {
-        flex: none;
+      #video-grid.has-videos + #chat-panel {
+        flex: 1;
         max-width: 100%;
         width: 100%;
-        height: 46%;
         border-left: none;
         border-top: 1px solid #333;
       }
-      #chat-panel.collapsed {
+      #video-grid.has-videos + #chat-panel.collapsed {
+        flex: none;
         height: 34px;
       }
-      #chat-panel.collapsed #messages,
-      #chat-panel.collapsed #chat-input-box {
+      #video-grid.has-videos + #chat-panel.collapsed #messages,
+      #video-grid.has-videos + #chat-panel.collapsed #chat-input-box {
         display: none;
       }
     }
@@ -317,7 +355,7 @@
 </head>
 <body>
 
-  <!-- 顶部栏（进房后左上角显示离开房间） -->
+  <!-- 顶部栏 -->
   <div id="top-bar">
     <button id="leave-btn" class="danger" style="display: none;">🚪 离开</button>
     <input type="text" id="nickname" placeholder="你的昵称" value="小伙伴" />
@@ -330,7 +368,7 @@
   <div id="main">
     <div id="video-grid"></div>
 
-    <!-- 右侧/底部聊天区 -->
+    <!-- 聊天区（无视频时 100% 全窗口铺满） -->
     <div id="chat-panel">
       <div id="mobile-chat-header">
         <span>💬 聊天与多媒体</span>
@@ -340,7 +378,7 @@
         <div class="msg sys">输入相同的“房间暗号”（建议字母或数字）即可自动连线</div>
       </div>
 
-      <!-- 输入栏（左侧 + 号收纳音频通话、视频通话、发图片、发文件） -->
+      <!-- 输入栏 -->
       <div id="chat-input-box">
         <div id="more-menu">
           <button id="audio-call-btn" class="menu-item-btn">
@@ -407,7 +445,7 @@
 
     let peer = null;
     let localStream = null;
-    let callMode = 'none'; // 'none' | 'audio' | 'video'
+    let callMode = 'none';
     const dataConns = {};
     const mediaCalls = {};
     const peerNames = {};
@@ -418,14 +456,12 @@
       roomInput.value = urlParams.get('room');
     }
 
-    // 手机端聊天窗口折叠/展开
     mobileChatHeader.onclick = () => {
       const isCollapsed = chatPanel.classList.toggle('collapsed');
       chatFoldLabel.textContent = isCollapsed ? '展开 ▴' : '收起 ▾';
       moreMenu.classList.remove('open');
     };
 
-    // 输入框左侧 + 号菜单展开/收起
     moreBtn.onclick = (e) => {
       e.stopPropagation();
       moreMenu.classList.toggle('open');
@@ -442,12 +478,13 @@
       return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
     }
 
-    function appendMsg(sender, text, type = 'normal') {
+    function appendMsg(sender, text, type = 'normal', isMine = false) {
       const div = document.createElement('div');
-      div.className = type === 'sys' ? 'msg sys' : (type === 'err' ? 'msg err' : 'msg');
       if (type !== 'normal') {
+        div.className = type === 'sys' ? 'msg sys' : 'msg err';
         div.textContent = text;
       } else {
+        div.className = isMine ? 'msg mine' : 'msg';
         div.innerHTML = `<div class="sender">${sender}</div><div></div>`;
         div.querySelector('div:last-child').textContent = text;
       }
@@ -455,9 +492,9 @@
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
 
-    function appendFileMsg(sender, fileName, fileSize, fileUrl, mimeType = '') {
+    function appendFileMsg(sender, fileName, fileSize, fileUrl, mimeType = '', isMine = false) {
       const div = document.createElement('div');
-      div.className = 'msg';
+      div.className = isMine ? 'msg mine' : 'msg';
       const isImg = mimeType.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|bmp|svg)$/i.test(fileName);
 
       if (isImg) {
@@ -489,7 +526,31 @@
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
 
+    // 动态更新视频区域显隐（有视频画面时分屏，无视频画面时聊天区全屏）
+    function syncVideoLayout() {
+      const hasAnyVideo = videoGrid.children.length > 0;
+      videoGrid.classList.toggle('has-videos', hasAnyVideo);
+      if (!hasAnyVideo) {
+        chatPanel.classList.remove('collapsed');
+      }
+    }
+
     function addVideoBox(id, label, stream, isLocal = false) {
+      // 如果是纯音频流（没有视频轨道），不创建占屏的视频框，直接隐藏播放声音
+      const hasVideoTrack = stream.getVideoTracks().length > 0;
+      if (!hasVideoTrack) {
+        let audioEl = document.getElementById(`audio-${id}`);
+        if (!audioEl) {
+          audioEl = document.createElement('audio');
+          audioEl.id = `audio-${id}`;
+          audioEl.autoplay = true;
+          if (isLocal) audioEl.muted = true;
+          document.body.appendChild(audioEl);
+        }
+        audioEl.srcObject = stream;
+        return;
+      }
+
       let card = document.getElementById(`card-${id}`);
       if (!card) {
         card = document.createElement('div');
@@ -507,11 +568,15 @@
         videoGrid.appendChild(card);
       }
       card.querySelector('video').srcObject = stream;
+      syncVideoLayout();
     }
 
     function removeVideoBox(id) {
       const card = document.getElementById(`card-${id}`);
       if (card) card.remove();
+      const audioEl = document.getElementById(`audio-${id}`);
+      if (audioEl) audioEl.remove();
+      syncVideoLayout();
     }
 
     function makePrefix(roomStr) {
@@ -539,11 +604,11 @@
           if (tag) tag.textContent = data.name;
           appendMsg('', `${data.name} 加入了房间`, 'sys');
         } else if (data.type === 'chat') {
-          appendMsg(peerNames[conn.peer] || '伙伴', data.text);
+          appendMsg(peerNames[conn.peer] || '伙伴', data.text, 'normal', false);
         } else if (data.type === 'file') {
           const blob = new Blob([data.buffer], { type: data.mime || 'application/octet-stream' });
           const url = URL.createObjectURL(blob);
-          appendFileMsg(peerNames[conn.peer] || '伙伴', data.name, data.size, url, data.mime);
+          appendFileMsg(peerNames[conn.peer] || '伙伴', data.name, data.size, url, data.mime, false);
         }
       });
       conn.on('close', () => {
@@ -644,7 +709,7 @@
       Object.values(dataConns).forEach(conn => {
         if (conn.open) conn.send({ type: 'chat', text });
       });
-      appendMsg(`${myName} (我)`, text);
+      appendMsg(`${myName} (我)`, text, 'normal', true);
       msgInput.value = '';
     };
     sendBtn.onclick = doSend;
@@ -676,10 +741,9 @@
       });
 
       const localUrl = URL.createObjectURL(file);
-      appendFileMsg(`${myName} (我)`, file.name, file.size, localUrl, file.type);
+      appendFileMsg(`${myName} (我)`, file.name, file.size, localUrl, file.type, true);
     }
 
-    // 菜单里的“发图片”
     imgBtn.onclick = () => {
       moreMenu.classList.remove('open');
       imgInput.click();
@@ -690,7 +754,6 @@
       imgInput.value = '';
     };
 
-    // 菜单里的“发文件”
     fileBtn.onclick = () => {
       moreMenu.classList.remove('open');
       fileInput.click();
@@ -701,7 +764,6 @@
       fileInput.value = '';
     };
 
-    // 支持电脑端截图后直接在输入框 Ctrl+V 粘贴发图
     msgInput.addEventListener('paste', async (e) => {
       const items = (e.clipboardData || e.originalEvent.clipboardData).items;
       for (const item of items) {
@@ -715,7 +777,6 @@
       }
     });
 
-    // 切换音频通话 / 视频通话模式
     async function setCallMode(targetMode) {
       const nextMode = (callMode === targetMode) ? 'none' : targetMode;
 
@@ -723,7 +784,6 @@
         if (localStream) {
           localStream.getTracks().forEach(t => t.stop());
         }
-        // 关闭旧的媒体呼叫
         Object.values(mediaCalls).forEach(call => call.close());
 
         if (nextMode === 'none') {
@@ -743,6 +803,7 @@
             addVideoBox('local', `${nickInput.value || '我'} (视频中)`, localStream, true);
           } else {
             removeVideoBox('local');
+            appendMsg('', '已开启纯音频通话', 'sys');
           }
 
           Object.keys(dataConns).forEach(targetPeerId => {
@@ -755,7 +816,6 @@
         callMode = 'none';
       }
 
-      // 更新按钮文字与高亮状态
       const isAudio = (callMode === 'audio');
       const isVideo = (callMode === 'video');
       audioLabel.textContent = isAudio ? '挂断音频' : '音频通话';
