@@ -4,14 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>小圈子 P2P 语音视频聊天室</title>
-  <!-- 直接从稳定 CDN 加载 PeerJS 完整库 -->
   <script src="./peerjs.min.js"></script>
-  <script>
-    // 如果 unpkg 较慢，自动备用加载 jsdelivr
-    if (typeof Peer === 'undefined') {
-      document.write('<script src="https://jsdelivr.net"><\/script>');
-    }
-  </script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
