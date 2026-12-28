@@ -6,49 +6,164 @@
   <title>小圈子 P2P 语音视频聊天室</title>
   <script src="./peerjs.min.js?v=2"></script>
   <style>
+    /* 默认主题变量：暖米白 */
+    :root {
+      --bg-main: #f7f5f0;
+      --bg-bar: #ffffff;
+      --bg-input: #faf9f6;
+      --bg-input-disabled: #f0ede6;
+      --bg-msg: #ffffff;
+      --bg-msg-mine: #dcfce7;
+      --bg-sys: #edeae2;
+      --bg-btn-sec: #edeae2;
+      --bg-btn-sec-hover: #e2ded3;
+      --bg-menu: rgba(255, 255, 255, 0.98);
+      --bg-menu-item: #f7f5f0;
+      --border-color: #e5e0d8;
+      --border-input: #d6d0c4;
+      --border-msg-mine: #bbf7d0;
+      --text-main: #2c2a29;
+      --text-muted: #78716c;
+      --text-sender: #2563eb;
+      --text-sender-mine: #15803d;
+    }
+
+    /* 主题 2：极简纯白 */
+    [data-theme="white"] {
+      --bg-main: #f3f4f6;
+      --bg-bar: #ffffff;
+      --bg-input: #f9fafb;
+      --bg-input-disabled: #e5e7eb;
+      --bg-msg: #ffffff;
+      --bg-msg-mine: #dbeafe;
+      --bg-sys: #e5e7eb;
+      --bg-btn-sec: #f3f4f6;
+      --bg-btn-sec-hover: #e5e7eb;
+      --bg-menu: rgba(255, 255, 255, 0.98);
+      --bg-menu-item: #f9fafb;
+      --border-color: #e5e7eb;
+      --border-input: #d1d5db;
+      --border-msg-mine: #bfdbfe;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --text-sender: #2563eb;
+      --text-sender-mine: #1d4ed8;
+    }
+
+    /* 主题 3：护眼豆沙绿 */
+    [data-theme="green"] {
+      --bg-main: #e8f3ea;
+      --bg-bar: #f4faf5;
+      --bg-input: #ffffff;
+      --bg-input-disabled: #dcebe0;
+      --bg-msg: #ffffff;
+      --bg-msg-mine: #bbf7d0;
+      --bg-sys: #d6e8da;
+      --bg-btn-sec: #dcebe0;
+      --bg-btn-sec-hover: #cbe0d0;
+      --bg-menu: rgba(244, 250, 245, 0.98);
+      --bg-menu-item: #e8f3ea;
+      --border-color: #cde0d1;
+      --border-input: #b8d1be;
+      --border-msg-mine: #86efac;
+      --text-main: #1e3324;
+      --text-muted: #526e5a;
+      --text-sender: #0d9488;
+      --text-sender-mine: #15803d;
+    }
+
+    /* 主题 4：静谧浅雾蓝 */
+    [data-theme="blue"] {
+      --bg-main: #edf2f7;
+      --bg-bar: #f8fafc;
+      --bg-input: #ffffff;
+      --bg-input-disabled: #e2e8f0;
+      --bg-msg: #ffffff;
+      --bg-msg-mine: #bae6fd;
+      --bg-sys: #dde6f0;
+      --bg-btn-sec: #e2e8f0;
+      --bg-btn-sec-hover: #cbd5e1;
+      --bg-menu: rgba(248, 250, 252, 0.98);
+      --bg-menu-item: #edf2f7;
+      --border-color: #cbd5e1;
+      --border-input: #cbd5e1;
+      --border-msg-mine: #7dd3fc;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-sender: #0284c7;
+      --text-sender-mine: #0369a1;
+    }
+
+    /* 主题 5：深夜暗黑 */
+    [data-theme="dark"] {
+      --bg-main: #121212;
+      --bg-bar: #1e1e1e;
+      --bg-input: #2a2a2a;
+      --bg-input-disabled: #222222;
+      --bg-msg: #262626;
+      --bg-msg-mine: #1e3a8a;
+      --bg-sys: #262626;
+      --bg-btn-sec: #374151;
+      --bg-btn-sec-hover: #4b5563;
+      --bg-menu: rgba(28, 28, 30, 0.97);
+      --bg-menu-item: #27272a;
+      --border-color: #333333;
+      --border-input: #444444;
+      --border-msg-mine: #1d4ed8;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-sender: #60a5fa;
+      --text-sender-mine: #93c5fd;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100%;
       height: 100%;
       height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f7f5f0; /* 柔和护眼米白色 */
-      color: #2c2a29;
+      background: var(--bg-main);
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: background 0.25s, color 0.25s;
     }
 
     /* 顶部栏 */
     #top-bar {
       padding: 10px 14px;
       padding-top: max(10px, env(safe-area-inset-top));
-      background: #ffffff;
+      background: var(--bg-bar);
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-      border-bottom: 1px solid #e5e0d8;
+      border-bottom: 1px solid var(--border-color);
       z-index: 20;
       flex-shrink: 0;
     }
-    input[type="text"] {
+    input[type="text"], select {
       padding: 8px 10px;
       border-radius: 6px;
-      border: 1px solid #d6d0c4;
-      background: #faf9f6;
-      color: #2c2a29;
+      border: 1px solid var(--border-input);
+      background: var(--bg-input);
+      color: var(--text-main);
       outline: none;
       font-size: 16px;
-      transition: border-color 0.15s;
+      transition: border-color 0.15s, background 0.2s;
+    }
+    select {
+      font-size: 13px;
+      padding: 7px 8px;
+      cursor: pointer;
     }
     input[type="text"]:focus {
       border-color: #2563eb;
-      background: #ffffff;
     }
     input[type="text"]:disabled {
-      background: #f0ede6;
-      color: #6b665f;
+      background: var(--bg-input-disabled);
+      color: var(--text-muted);
     }
     button {
       padding: 8px 14px;
@@ -66,13 +181,13 @@
     button.danger { background: #dc2626; }
     button.danger:hover { background: #b91c1c; }
     button.secondary {
-      background: #edeae2;
-      color: #3f3c38;
+      background: var(--bg-btn-sec);
+      color: var(--text-main);
     }
-    button.secondary:hover { background: #e2ded3; }
+    button.secondary:hover { background: var(--bg-btn-sec-hover); }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-    /* 主体区域：占满剩余全部窗口 */
+    /* 主体区域 */
     #main {
       flex: 1;
       width: 100%;
@@ -81,7 +196,7 @@
       position: relative;
     }
 
-    /* 视频网格：有视频时采用深色底衬托画面，无视频时隐藏 */
+    /* 视频网格 */
     #video-grid {
       display: none;
       flex: 2;
@@ -90,7 +205,7 @@
       gap: 10px;
       overflow-y: auto;
       align-content: start;
-      background: #1c1b1a;
+      background: #18181b;
     }
     #video-grid.has-videos {
       display: grid;
@@ -119,33 +234,32 @@
       font-size: 11px;
     }
 
-    /* 聊天区：默认全窗口 100% 米白色铺满 */
+    /* 聊天区 */
     #chat-panel {
       flex: 1;
       width: 100%;
       height: 100%;
-      background: #f7f5f0;
+      background: var(--bg-main);
       display: flex;
       flex-direction: column;
-      transition: height 0.25s ease;
+      transition: height 0.25s ease, background 0.25s;
     }
-    /* 当左侧有视频画面时，电脑端聊天区自动变成右侧栏 */
     #video-grid.has-videos + #chat-panel {
       min-width: 290px;
       max-width: 400px;
-      border-left: 1px solid #e5e0d8;
+      border-left: 1px solid var(--border-color);
     }
 
     /* 手机端有视频时才显示折叠条 */
     #mobile-chat-header {
       display: none;
       padding: 7px 14px;
-      background: #efeCE4;
-      border-bottom: 1px solid #e5e0d8;
+      background: var(--bg-bar);
+      border-bottom: 1px solid var(--border-color);
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      color: #57534e;
+      color: var(--text-muted);
       cursor: pointer;
       user-select: none;
     }
@@ -160,35 +274,35 @@
       font-size: 14px;
     }
     .msg {
-      background: #ffffff;
-      color: #2c2a29;
+      background: var(--bg-msg);
+      color: var(--text-main);
       padding: 9px 12px;
       border-radius: 10px;
-      border: 1px solid #e8e4dc;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
       word-break: break-all;
       max-width: 85%;
       align-self: flex-start;
     }
     .msg.mine {
-      background: #dcfce7; /* 柔和浅青绿气泡，区分自己发出的消息 */
-      border-color: #bbf7d0;
+      background: var(--bg-msg-mine);
+      border-color: var(--border-msg-mine);
       align-self: flex-end;
     }
     .msg .sender {
       font-size: 12px;
-      color: #2563eb;
+      color: var(--text-sender);
       font-weight: 500;
       margin-bottom: 4px;
     }
     .msg.mine .sender {
-      color: #15803d;
+      color: var(--text-sender-mine);
     }
     .msg.sys {
-      background: #edeae2;
+      background: var(--bg-sys);
       border: none;
       box-shadow: none;
-      color: #78716c;
+      color: var(--text-muted);
       font-size: 12px;
       padding: 4px 12px;
       border-radius: 12px;
@@ -212,7 +326,7 @@
       border-radius: 6px;
       display: block;
       cursor: zoom-in;
-      border: 1px solid #e5e0d8;
+      border: 1px solid var(--border-color);
     }
     .img-meta {
       display: flex;
@@ -221,10 +335,10 @@
       gap: 12px;
       margin-top: 4px;
       font-size: 11px;
-      color: #78716c;
+      color: var(--text-muted);
     }
     .img-meta a {
-      color: #2563eb;
+      color: var(--text-sender);
       text-decoration: none;
       font-weight: 500;
     }
@@ -235,8 +349,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #faf9f6;
-      border: 1px solid #e5e0d8;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
       padding: 8px 10px;
       border-radius: 6px;
       margin-top: 2px;
@@ -248,14 +362,14 @@
     }
     .file-name {
       font-size: 13px;
-      color: #2c2a29;
+      color: var(--text-main);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .file-size {
       font-size: 11px;
-      color: #78716c;
+      color: var(--text-muted);
     }
     .file-dl {
       background: #2563eb;
@@ -273,11 +387,11 @@
       position: relative;
       padding: 10px 12px;
       padding-bottom: max(10px, env(safe-area-inset-bottom));
-      border-top: 1px solid #e5e0d8;
+      border-top: 1px solid var(--border-color);
       display: flex;
       gap: 8px;
       align-items: center;
-      background: #ffffff;
+      background: var(--bg-bar);
       flex-shrink: 0;
     }
     #chat-input-box input[type="text"] { flex: 1; min-width: 0; }
@@ -299,20 +413,20 @@
       box-shadow: 0 0 0 2px #16a34a;
     }
 
-    /* 向上弹出的 2x2 功能收纳面板（米白风格） */
+    /* 向上弹出的 2x2 功能收纳面板 */
     #more-menu {
       display: none;
       position: absolute;
       bottom: calc(100% + 8px);
       left: 12px;
-      background: rgba(255, 255, 255, 0.98);
+      background: var(--bg-menu);
       backdrop-filter: blur(12px);
-      border: 1px solid #e5e0d8;
+      border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 10px;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
       z-index: 60;
       min-width: 220px;
     }
@@ -326,14 +440,14 @@
       justify-content: center;
       gap: 5px;
       padding: 10px 8px;
-      background: #f7f5f0;
-      border: 1px solid #ebe6dc;
+      background: var(--bg-menu-item);
+      border: 1px solid var(--border-color);
       border-radius: 8px;
-      color: #2c2a29;
+      color: var(--text-main);
       font-size: 12px;
     }
     .menu-item-btn:hover {
-      background: #edeae2;
+      background: var(--bg-btn-sec-hover);
     }
     .menu-item-btn .icon {
       font-size: 20px;
@@ -348,8 +462,8 @@
     @media (max-width: 768px) {
       #top-bar input[type="text"] {
         flex: 1;
-        min-width: 110px;
-        padding: 7px 10px;
+        min-width: 100px;
+        padding: 7px 9px;
       }
       #main {
         flex-direction: column;
@@ -372,7 +486,7 @@
         max-width: 100%;
         width: 100%;
         border-left: none;
-        border-top: 1px solid #e5e0d8;
+        border-top: 1px solid var(--border-color);
       }
       #video-grid.has-videos + #chat-panel.collapsed {
         flex: none;
@@ -393,14 +507,23 @@
     <input type="text" id="nickname" placeholder="你的昵称" value="小伙伴" />
     <input type="text" id="room-id" placeholder="房间暗号" />
     <button id="join-btn">进入房间</button>
-    <span id="status-text" style="font-size: 12px; color: #78716c;">正在检测组件...</span>
+    <span id="status-text" style="font-size: 12px; color: var(--text-muted);">正在检测组件...</span>
+
+    <!-- 右上角背景色切换器 -->
+    <select id="theme-select" title="切换背景颜色" style="margin-left: auto;">
+      <option value="cream">🎨 暖米白</option>
+      <option value="white">🎨 极简纯白</option>
+      <option value="green">🎨 护眼绿</option>
+      <option value="blue">🎨 浅雾蓝</option>
+      <option value="dark">🎨 深夜暗黑</option>
+    </select>
   </div>
 
   <!-- 主界面 -->
   <div id="main">
     <div id="video-grid"></div>
 
-    <!-- 聊天区（全窗口米白色铺满） -->
+    <!-- 聊天区 -->
     <div id="chat-panel">
       <div id="mobile-chat-header">
         <span>💬 聊天与多媒体</span>
@@ -451,6 +574,7 @@
     const videoGrid = document.getElementById('video-grid');
     const msgInput = document.getElementById('msg-input');
     const sendBtn = document.getElementById('send-btn');
+    const themeSelect = document.getElementById('theme-select');
 
     const moreBtn = document.getElementById('more-btn');
     const moreMenu = document.getElementById('more-menu');
@@ -466,6 +590,22 @@
     const chatPanel = document.getElementById('chat-panel');
     const mobileChatHeader = document.getElementById('mobile-chat-header');
     const chatFoldLabel = document.getElementById('chat-fold-label');
+
+    // 初始化并记忆用户选择的背景主题
+    const savedTheme = localStorage.getItem('chat-theme') || 'cream';
+    themeSelect.value = savedTheme;
+    if (savedTheme !== 'cream') {
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    }
+    themeSelect.onchange = () => {
+      const val = themeSelect.value;
+      localStorage.setItem('chat-theme', val);
+      if (val === 'cream') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', val);
+      }
+    };
 
     if (typeof Peer !== 'undefined') {
       statusText.textContent = '组件就绪，请输入暗号';
