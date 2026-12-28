@@ -12,8 +12,8 @@
       height: 100%;
       height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #121212;
-      color: #f0f0f0;
+      background: #f7f5f0; /* 柔和护眼米白色 */
+      color: #2c2a29;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -23,30 +23,39 @@
     #top-bar {
       padding: 10px 14px;
       padding-top: max(10px, env(safe-area-inset-top));
-      background: #1e1e1e;
+      background: #ffffff;
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       align-items: center;
-      border-bottom: 1px solid #333;
+      border-bottom: 1px solid #e5e0d8;
       z-index: 20;
       flex-shrink: 0;
     }
     input[type="text"] {
       padding: 8px 10px;
       border-radius: 6px;
-      border: 1px solid #444;
-      background: #2a2a2a;
-      color: #fff;
+      border: 1px solid #d6d0c4;
+      background: #faf9f6;
+      color: #2c2a29;
       outline: none;
       font-size: 16px;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+    }
+    input[type="text"]:disabled {
+      background: #f0ede6;
+      color: #6b665f;
     }
     button {
       padding: 8px 14px;
       border-radius: 6px;
       border: none;
       background: #2563eb;
-      color: #fff;
+      color: #ffffff;
       cursor: pointer;
       font-weight: 500;
       font-size: 13px;
@@ -56,8 +65,11 @@
     button:hover { background: #1d4ed8; }
     button.danger { background: #dc2626; }
     button.danger:hover { background: #b91c1c; }
-    button.secondary { background: #374151; }
-    button.secondary:hover { background: #4b5563; }
+    button.secondary {
+      background: #edeae2;
+      color: #3f3c38;
+    }
+    button.secondary:hover { background: #e2ded3; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
 
     /* 主体区域：占满剩余全部窗口 */
@@ -69,7 +81,7 @@
       position: relative;
     }
 
-    /* 视频网格：默认隐藏（无视频时不占空间），有视频时自动显现 */
+    /* 视频网格：有视频时采用深色底衬托画面，无视频时隐藏 */
     #video-grid {
       display: none;
       flex: 2;
@@ -78,7 +90,7 @@
       gap: 10px;
       overflow-y: auto;
       align-content: start;
-      background: #0d0d0d;
+      background: #1c1b1a;
     }
     #video-grid.has-videos {
       display: grid;
@@ -101,17 +113,18 @@
       bottom: 6px;
       left: 6px;
       background: rgba(0, 0, 0, 0.65);
+      color: #fff;
       padding: 2px 7px;
       border-radius: 4px;
       font-size: 11px;
     }
 
-    /* 聊天区：默认全窗口 100% 铺满 */
+    /* 聊天区：默认全窗口 100% 米白色铺满 */
     #chat-panel {
       flex: 1;
       width: 100%;
       height: 100%;
-      background: #1a1a1a;
+      background: #f7f5f0;
       display: flex;
       flex-direction: column;
       transition: height 0.25s ease;
@@ -120,26 +133,26 @@
     #video-grid.has-videos + #chat-panel {
       min-width: 290px;
       max-width: 400px;
-      border-left: 1px solid #333;
+      border-left: 1px solid #e5e0d8;
     }
 
     /* 手机端有视频时才显示折叠条 */
     #mobile-chat-header {
       display: none;
       padding: 7px 14px;
-      background: #222;
-      border-bottom: 1px solid #333;
+      background: #efeCE4;
+      border-bottom: 1px solid #e5e0d8;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      color: #d1d5db;
+      color: #57534e;
       cursor: pointer;
       user-select: none;
     }
 
     #messages {
       flex: 1;
-      padding: 12px 16px;
+      padding: 14px 16px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -147,29 +160,46 @@
       font-size: 14px;
     }
     .msg {
-      background: #262626;
+      background: #ffffff;
+      color: #2c2a29;
       padding: 9px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
+      border: 1px solid #e8e4dc;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
       word-break: break-all;
       max-width: 85%;
       align-self: flex-start;
     }
     .msg.mine {
-      background: #1e3a8a;
+      background: #dcfce7; /* 柔和浅青绿气泡，区分自己发出的消息 */
+      border-color: #bbf7d0;
       align-self: flex-end;
     }
-    .msg .sender { font-size: 12px; color: #93c5fd; margin-bottom: 4px; }
-    .msg.sys {
-      background: transparent;
-      color: #888;
+    .msg .sender {
       font-size: 12px;
+      color: #2563eb;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .msg.mine .sender {
+      color: #15803d;
+    }
+    .msg.sys {
+      background: #edeae2;
+      border: none;
+      box-shadow: none;
+      color: #78716c;
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 12px;
       text-align: center;
       align-self: center;
       max-width: 100%;
     }
     .msg.err {
-      background: #450a0a;
-      color: #fca5a5;
+      background: #fee2e2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
       font-size: 12px;
       text-align: center;
       align-self: center;
@@ -182,7 +212,7 @@
       border-radius: 6px;
       display: block;
       cursor: zoom-in;
-      border: 1px solid #374151;
+      border: 1px solid #e5e0d8;
     }
     .img-meta {
       display: flex;
@@ -191,11 +221,12 @@
       gap: 12px;
       margin-top: 4px;
       font-size: 11px;
-      color: #cbd5e1;
+      color: #78716c;
     }
     .img-meta a {
-      color: #60a5fa;
+      color: #2563eb;
       text-decoration: none;
+      font-weight: 500;
     }
 
     /* 普通文件消息卡片 */
@@ -204,8 +235,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #1f2937;
-      border: 1px solid #374151;
+      background: #faf9f6;
+      border: 1px solid #e5e0d8;
       padding: 8px 10px;
       border-radius: 6px;
       margin-top: 2px;
@@ -217,14 +248,14 @@
     }
     .file-name {
       font-size: 13px;
-      color: #f3f4f6;
+      color: #2c2a29;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .file-size {
       font-size: 11px;
-      color: #9ca3af;
+      color: #78716c;
     }
     .file-dl {
       background: #2563eb;
@@ -242,11 +273,11 @@
       position: relative;
       padding: 10px 12px;
       padding-bottom: max(10px, env(safe-area-inset-bottom));
-      border-top: 1px solid #333;
+      border-top: 1px solid #e5e0d8;
       display: flex;
       gap: 8px;
       align-items: center;
-      background: #1a1a1a;
+      background: #ffffff;
       flex-shrink: 0;
     }
     #chat-input-box input[type="text"] { flex: 1; min-width: 0; }
@@ -268,20 +299,20 @@
       box-shadow: 0 0 0 2px #16a34a;
     }
 
-    /* 向上弹出的 2x2 功能收纳面板 */
+    /* 向上弹出的 2x2 功能收纳面板（米白风格） */
     #more-menu {
       display: none;
       position: absolute;
       bottom: calc(100% + 8px);
       left: 12px;
-      background: rgba(28, 28, 30, 0.97);
+      background: rgba(255, 255, 255, 0.98);
       backdrop-filter: blur(12px);
-      border: 1px solid #3f3f46;
+      border: 1px solid #e5e0d8;
       border-radius: 12px;
       padding: 10px;
       grid-template-columns: repeat(2, 1fr);
       gap: 8px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
       z-index: 60;
       min-width: 220px;
     }
@@ -295,20 +326,22 @@
       justify-content: center;
       gap: 5px;
       padding: 10px 8px;
-      background: #27272a;
+      background: #f7f5f0;
+      border: 1px solid #ebe6dc;
       border-radius: 8px;
-      color: #f4f4f5;
+      color: #2c2a29;
       font-size: 12px;
     }
     .menu-item-btn:hover {
-      background: #3f3f46;
+      background: #edeae2;
     }
     .menu-item-btn .icon {
       font-size: 20px;
     }
     .menu-item-btn.on {
-      background: #15803d;
-      color: #fff;
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #ffffff;
     }
 
     /* 手机窗口响应式布局 */
@@ -331,7 +364,6 @@
       .video-card {
         aspect-ratio: 4 / 3;
       }
-      /* 只有在有视频分屏时才显示折叠条 */
       #video-grid.has-videos + #chat-panel #mobile-chat-header {
         display: flex;
       }
@@ -340,7 +372,7 @@
         max-width: 100%;
         width: 100%;
         border-left: none;
-        border-top: 1px solid #333;
+        border-top: 1px solid #e5e0d8;
       }
       #video-grid.has-videos + #chat-panel.collapsed {
         flex: none;
@@ -361,14 +393,14 @@
     <input type="text" id="nickname" placeholder="你的昵称" value="小伙伴" />
     <input type="text" id="room-id" placeholder="房间暗号" />
     <button id="join-btn">进入房间</button>
-    <span id="status-text" style="font-size: 12px; color: #9ca3af;">正在检测组件...</span>
+    <span id="status-text" style="font-size: 12px; color: #78716c;">正在检测组件...</span>
   </div>
 
   <!-- 主界面 -->
   <div id="main">
     <div id="video-grid"></div>
 
-    <!-- 聊天区（无视频时 100% 全窗口铺满） -->
+    <!-- 聊天区（全窗口米白色铺满） -->
     <div id="chat-panel">
       <div id="mobile-chat-header">
         <span>💬 聊天与多媒体</span>
@@ -437,10 +469,10 @@
 
     if (typeof Peer !== 'undefined') {
       statusText.textContent = '组件就绪，请输入暗号';
-      statusText.style.color = '#4ade80';
+      statusText.style.color = '#16a34a';
     } else {
       statusText.textContent = '组件加载失败，请刷新重试';
-      statusText.style.color = '#f87171';
+      statusText.style.color = '#dc2626';
     }
 
     let peer = null;
@@ -526,7 +558,6 @@
       messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
 
-    // 动态更新视频区域显隐（有视频画面时分屏，无视频画面时聊天区全屏）
     function syncVideoLayout() {
       const hasAnyVideo = videoGrid.children.length > 0;
       videoGrid.classList.toggle('has-videos', hasAnyVideo);
@@ -536,7 +567,6 @@
     }
 
     function addVideoBox(id, label, stream, isLocal = false) {
-      // 如果是纯音频流（没有视频轨道），不创建占屏的视频框，直接隐藏播放声音
       const hasVideoTrack = stream.getVideoTracks().length > 0;
       if (!hasVideoTrack) {
         let audioEl = document.getElementById(`audio-${id}`);
@@ -643,7 +673,7 @@
       p.on('open', id => {
         peer = p;
         statusText.textContent = `房间：${roomId} (${slot + 1}号位)`;
-        statusText.style.color = '#4ade80';
+        statusText.style.color = '#16a34a';
 
         joinBtn.style.display = 'none';
         roomInput.style.display = 'none';
@@ -693,7 +723,7 @@
 
       joinBtn.disabled = true;
       statusText.textContent = '正在连接房间...';
-      statusText.style.color = '#facc15';
+      statusText.style.color = '#d97706';
 
       const newUrl = `${window.location.pathname}?room=${encodeURIComponent(roomId)}`;
       window.history.replaceState({}, '', newUrl);
