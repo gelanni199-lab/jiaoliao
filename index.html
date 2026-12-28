@@ -328,7 +328,7 @@
           p.destroy();
           tryClaimSlot(prefix, slot + 1, myName, roomId);
         } else {
-          appendMsg('', `连接提示：${err.type}`, 'err');
+          if (err.type !== 'peer-unavailable') appendMsg('', `连接提示：${err.type}`, 'err');
         }
       });
     }
