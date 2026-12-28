@@ -14,7 +14,7 @@
       display: flex;
       flex-direction: column;
       height: 100vh;
-      height: 100dvh; /* 适配手机端地址栏与输入法动态高度 */
+      height: 100dvh;
       overflow: hidden;
     }
 
@@ -37,7 +37,7 @@
       background: #2a2a2a;
       color: #fff;
       outline: none;
-      font-size: 16px; /* 防止 iPhone 点击输入框时页面自动放大 */
+      font-size: 16px;
     }
     button {
       padding: 8px 14px;
@@ -48,7 +48,7 @@
       cursor: pointer;
       font-weight: 500;
       font-size: 13px;
-      transition: background 0.15s;
+      transition: background 0.15s, transform 0.1s;
       touch-action: manipulation;
     }
     button:hover { background: #1d4ed8; }
@@ -70,7 +70,6 @@
     #video-grid {
       flex: 2;
       padding: 12px;
-      padding-bottom: 64px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 10px;
@@ -100,49 +99,6 @@
       font-size: 11px;
     }
 
-    /* 左下角隐藏式音视频控制抽屉 */
-    #media-dock {
-      position: fixed;
-      bottom: 16px;
-      left: 16px;
-      z-index: 50;
-      display: none;
-      flex-direction: column-reverse;
-      align-items: flex-start;
-      gap: 8px;
-      transition: bottom 0.25s ease;
-    }
-    #media-toggle-pill {
-      background: rgba(30, 30, 30, 0.9);
-      backdrop-filter: blur(8px);
-      border: 1px solid #444;
-      color: #e5e7eb;
-      padding: 8px 14px;
-      border-radius: 20px;
-      font-size: 13px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-    }
-    #media-toggle-pill.active-pill {
-      border-color: #16a34a;
-      background: rgba(22, 163, 74, 0.28);
-      color: #86efac;
-    }
-    #media-panel {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      background: rgba(28, 28, 28, 0.96);
-      backdrop-filter: blur(10px);
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid #3f3f46;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
-      min-width: 150px;
-    }
-    #media-panel.open {
-      display: flex;
-    }
-
     /* 右侧/底部聊天区 */
     #chat-panel {
       flex: 1;
@@ -154,7 +110,7 @@
       flex-direction: column;
       transition: height 0.25s ease;
     }
-    /* 手机端专属折叠条（桌面端默认隐藏） */
+    /* 手机端专属折叠条 */
     #mobile-chat-header {
       display: none;
       padding: 7px 14px;
@@ -247,7 +203,9 @@
     }
     .file-dl:hover { background: #1d4ed8; }
 
+    /* 底部输入栏与左侧 + 号收纳菜单 */
     #chat-input-box {
+      position: relative;
       padding: 8px 10px;
       padding-bottom: max(8px, env(safe-area-inset-bottom));
       border-top: 1px solid #333;
@@ -258,7 +216,67 @@
     }
     #chat-input-box input[type="text"] { flex: 1; min-width: 0; }
 
-    /* 手机窗口专属响应式布局 */
+    /* 左侧 + 号按钮 */
+    #more-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      font-size: 20px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #more-btn.active-dot {
+      box-shadow: 0 0 0 2px #16a34a;
+    }
+
+    /* 向上弹出的 2x2 功能收纳面板 */
+    #more-menu {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 10px;
+      background: rgba(28, 28, 30, 0.97);
+      backdrop-filter: blur(12px);
+      border: 1px solid #3f3f46;
+      border-radius: 12px;
+      padding: 10px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      z-index: 60;
+      min-width: 220px;
+    }
+    #more-menu.open {
+      display: grid;
+    }
+    .menu-item-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 10px 8px;
+      background: #27272a;
+      border-radius: 8px;
+      color: #f4f4f5;
+      font-size: 12px;
+    }
+    .menu-item-btn:hover {
+      background: #3f3f46;
+    }
+    .menu-item-btn .icon {
+      font-size: 20px;
+    }
+    .menu-item-btn.on {
+      background: #15803d;
+      color: #fff;
+    }
+
+    /* 手机窗口响应式布局 */
     @media (max-width: 768px) {
       #top-bar input[type="text"] {
         flex: 1;
@@ -268,11 +286,9 @@
       #main {
         flex-direction: column;
       }
-      /* 手机端视频网格自动排成双列，节省竖屏高度 */
       #video-grid {
         grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
         padding: 10px;
-        padding-bottom: 56px;
         gap: 8px;
       }
       .video-card {
@@ -289,7 +305,6 @@
         border-left: none;
         border-top: 1px solid #333;
       }
-      /* 手机端聊天框折叠状态（专心看视频） */
       #chat-panel.collapsed {
         height: 34px;
       }
@@ -297,20 +312,12 @@
       #chat-panel.collapsed #chat-input-box {
         display: none;
       }
-      /* 左下角音视频按钮随聊天框高度自动浮动 */
-      #media-dock {
-        bottom: calc(46% + 10px);
-        left: 12px;
-      }
-      #media-dock.dock-low {
-        bottom: 44px;
-      }
     }
   </style>
 </head>
 <body>
 
-  <!-- 顶部栏 -->
+  <!-- 顶部栏（进房后左上角显示离开房间） -->
   <div id="top-bar">
     <button id="leave-btn" class="danger" style="display: none;">🚪 离开</button>
     <input type="text" id="nickname" placeholder="你的昵称" value="小伙伴" />
@@ -323,27 +330,41 @@
   <div id="main">
     <div id="video-grid"></div>
 
-    <!-- 左下角隐藏式音视频控制面板 -->
-    <div id="media-dock">
-      <button id="media-toggle-pill">🎙️ 音视频 ▴</button>
-      <div id="media-panel">
-        <button id="toggle-mic" class="secondary">🎤 开启麦克风</button>
-        <button id="toggle-cam" class="secondary">📷 开启摄像头</button>
-      </div>
-    </div>
-
-    <!-- 右侧/底部聊天、图片与文件区 -->
+    <!-- 右侧/底部聊天区 -->
     <div id="chat-panel">
       <div id="mobile-chat-header">
-        <span>💬 文字 / 图片 / 文件聊天</span>
+        <span>💬 聊天与多媒体</span>
         <span id="chat-fold-label">收起 ▾</span>
       </div>
       <div id="messages">
         <div class="msg sys">输入相同的“房间暗号”（建议字母或数字）即可自动连线</div>
       </div>
+
+      <!-- 输入栏（左侧 + 号收纳音频通话、视频通话、发图片、发文件） -->
       <div id="chat-input-box">
+        <div id="more-menu">
+          <button id="audio-call-btn" class="menu-item-btn">
+            <span class="icon">📞</span>
+            <span id="audio-label">音频通话</span>
+          </button>
+          <button id="video-call-btn" class="menu-item-btn">
+            <span class="icon">📹</span>
+            <span id="video-label">视频通话</span>
+          </button>
+          <button id="img-btn" class="menu-item-btn">
+            <span class="icon">🖼️</span>
+            <span>发图片</span>
+          </button>
+          <button id="file-btn" class="menu-item-btn">
+            <span class="icon">📁</span>
+            <span>发文件</span>
+          </button>
+        </div>
+
+        <input type="file" id="img-input" accept="image/*" style="display: none;" />
         <input type="file" id="file-input" style="display: none;" />
-        <button id="file-btn" class="secondary" title="发送图片或文件" disabled>📎</button>
+
+        <button id="more-btn" class="secondary" title="更多功能" disabled>+</button>
         <input type="text" id="msg-input" placeholder="发消息或粘贴截图..." disabled />
         <button id="send-btn" disabled>发送</button>
       </div>
@@ -360,14 +381,17 @@
     const videoGrid = document.getElementById('video-grid');
     const msgInput = document.getElementById('msg-input');
     const sendBtn = document.getElementById('send-btn');
+
+    const moreBtn = document.getElementById('more-btn');
+    const moreMenu = document.getElementById('more-menu');
+    const audioCallBtn = document.getElementById('audio-call-btn');
+    const videoCallBtn = document.getElementById('video-call-btn');
+    const audioLabel = document.getElementById('audio-label');
+    const videoLabel = document.getElementById('video-label');
+    const imgBtn = document.getElementById('img-btn');
+    const imgInput = document.getElementById('img-input');
     const fileBtn = document.getElementById('file-btn');
     const fileInput = document.getElementById('file-input');
-
-    const mediaDock = document.getElementById('media-dock');
-    const mediaTogglePill = document.getElementById('media-toggle-pill');
-    const mediaPanel = document.getElementById('media-panel');
-    const toggleMicBtn = document.getElementById('toggle-mic');
-    const toggleCamBtn = document.getElementById('toggle-cam');
 
     const chatPanel = document.getElementById('chat-panel');
     const mobileChatHeader = document.getElementById('mobile-chat-header');
@@ -383,8 +407,7 @@
 
     let peer = null;
     let localStream = null;
-    let micEnabled = false;
-    let camEnabled = false;
+    let callMode = 'none'; // 'none' | 'audio' | 'video'
     const dataConns = {};
     const mediaCalls = {};
     const peerNames = {};
@@ -398,29 +421,20 @@
     // 手机端聊天窗口折叠/展开
     mobileChatHeader.onclick = () => {
       const isCollapsed = chatPanel.classList.toggle('collapsed');
-      mediaDock.classList.toggle('dock-low', isCollapsed);
       chatFoldLabel.textContent = isCollapsed ? '展开 ▴' : '收起 ▾';
+      moreMenu.classList.remove('open');
     };
 
-    // 左下角面板展开/收起
-    mediaTogglePill.onclick = () => {
-      const isOpen = mediaPanel.classList.toggle('open');
-      updatePillText(isOpen);
+    // 输入框左侧 + 号菜单展开/收起
+    moreBtn.onclick = (e) => {
+      e.stopPropagation();
+      moreMenu.classList.toggle('open');
     };
-
-    function updatePillText(isOpen = mediaPanel.classList.contains('open')) {
-      const arrow = isOpen ? '▾' : '▴';
-      if (micEnabled || camEnabled) {
-        mediaTogglePill.classList.add('active-pill');
-        const parts = [];
-        if (micEnabled) parts.push('麦已开');
-        if (camEnabled) parts.push('画已开');
-        mediaTogglePill.textContent = `🟢 ${parts.join('/')} ${arrow}`;
-      } else {
-        mediaTogglePill.classList.remove('active-pill');
-        mediaTogglePill.textContent = `🎙️ 音视频 ${arrow}`;
+    document.addEventListener('click', (e) => {
+      if (!moreMenu.contains(e.target) && e.target !== moreBtn) {
+        moreMenu.classList.remove('open');
       }
-    }
+    });
 
     function formatBytes(bytes) {
       if (bytes < 1024) return bytes + ' B';
@@ -573,10 +587,9 @@
 
         msgInput.disabled = false;
         sendBtn.disabled = false;
-        fileBtn.disabled = false;
-        mediaDock.style.display = 'flex';
+        moreBtn.disabled = false;
 
-        appendMsg('', `已进入房间【${roomId}】，点 📎 可发送相册图片或文件`, 'sys');
+        appendMsg('', `已进入房间【${roomId}】，点击左下角 + 号可发起音频通话、视频通话或发送图片/文件`, 'sys');
 
         for (let i = 0; i < MAX_SLOTS; i++) {
           if (i === slot) continue;
@@ -666,13 +679,29 @@
       appendFileMsg(`${myName} (我)`, file.name, file.size, localUrl, file.type);
     }
 
-    fileBtn.onclick = () => fileInput.click();
+    // 菜单里的“发图片”
+    imgBtn.onclick = () => {
+      moreMenu.classList.remove('open');
+      imgInput.click();
+    };
+    imgInput.onchange = async () => {
+      const file = imgInput.files[0];
+      await sendFileObject(file);
+      imgInput.value = '';
+    };
+
+    // 菜单里的“发文件”
+    fileBtn.onclick = () => {
+      moreMenu.classList.remove('open');
+      fileInput.click();
+    };
     fileInput.onchange = async () => {
       const file = fileInput.files[0];
       await sendFileObject(file);
       fileInput.value = '';
     };
 
+    // 支持电脑端截图后直接在输入框 Ctrl+V 粘贴发图
     msgInput.addEventListener('paste', async (e) => {
       const items = (e.clipboardData || e.originalEvent.clipboardData).items;
       for (const item of items) {
@@ -686,49 +715,64 @@
       }
     });
 
-    async function updateMedia(needAudio, needVideo) {
+    // 切换音频通话 / 视频通话模式
+    async function setCallMode(targetMode) {
+      const nextMode = (callMode === targetMode) ? 'none' : targetMode;
+
       try {
         if (localStream) {
           localStream.getTracks().forEach(t => t.stop());
         }
-        if (!needAudio && !needVideo) {
+        // 关闭旧的媒体呼叫
+        Object.values(mediaCalls).forEach(call => call.close());
+
+        if (nextMode === 'none') {
           localStream = null;
           removeVideoBox('local');
+          callMode = 'none';
         } else {
+          const needAudio = true;
+          const needVideo = (nextMode === 'video');
           localStream = await navigator.mediaDevices.getUserMedia({
             audio: needAudio,
             video: needVideo
           });
-          addVideoBox('local', `${nickInput.value || '我'} (本地)`, localStream, true);
+          callMode = nextMode;
+
+          if (needVideo) {
+            addVideoBox('local', `${nickInput.value || '我'} (视频中)`, localStream, true);
+          } else {
+            removeVideoBox('local');
+          }
 
           Object.keys(dataConns).forEach(targetPeerId => {
-            if (mediaCalls[targetPeerId]) {
-              mediaCalls[targetPeerId].close();
-            }
             const call = peer.call(targetPeerId, localStream);
             bindMediaCall(call);
           });
         }
       } catch (err) {
         alert('无法获取麦克风或摄像头权限，请检查浏览器设置。');
-        micEnabled = false;
-        camEnabled = false;
+        callMode = 'none';
       }
-      toggleMicBtn.textContent = micEnabled ? '🎤 关闭麦克风' : '🎤 开启麦克风';
-      toggleMicBtn.style.background = micEnabled ? '#16a34a' : '#374151';
-      toggleCamBtn.textContent = camEnabled ? '📷 关闭摄像头' : '📷 开启摄像头';
-      toggleCamBtn.style.background = camEnabled ? '#16a34a' : '#374151';
-      updatePillText();
+
+      // 更新按钮文字与高亮状态
+      const isAudio = (callMode === 'audio');
+      const isVideo = (callMode === 'video');
+      audioLabel.textContent = isAudio ? '挂断音频' : '音频通话';
+      audioCallBtn.classList.toggle('on', isAudio);
+      videoLabel.textContent = isVideo ? '挂断视频' : '视频通话';
+      videoCallBtn.classList.toggle('on', isVideo);
+      moreBtn.classList.toggle('active-dot', callMode !== 'none');
     }
 
-    toggleMicBtn.onclick = () => {
-      micEnabled = !micEnabled;
-      updateMedia(micEnabled, camEnabled);
+    audioCallBtn.onclick = () => {
+      setCallMode('audio');
+      moreMenu.classList.remove('open');
     };
 
-    toggleCamBtn.onclick = () => {
-      camEnabled = !camEnabled;
-      updateMedia(micEnabled, camEnabled);
+    videoCallBtn.onclick = () => {
+      setCallMode('video');
+      moreMenu.classList.remove('open');
     };
 
     leaveBtn.onclick = () => {
